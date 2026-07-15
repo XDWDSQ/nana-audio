@@ -142,7 +142,7 @@ button:focus-visible, input:focus-visible, .segment:focus-visible {
 .reader-foot span:last-child { color: var(--accent); }
 .bottom-player { position: fixed; z-index: 20; left: 0; right: 0; bottom: 0; padding: 13px 0 15px; border-top: 1px solid var(--line); background: color-mix(in srgb, var(--panel-solid) 92%, transparent); box-shadow: 0 -10px 35px rgba(70, 46, 28, .12); backdrop-filter: blur(16px); }
 .player-grid { display: grid; grid-template-columns: auto minmax(150px, .8fr) minmax(220px, 1.5fr) auto; gap: 17px; align-items: center; }
-.main-play { width: 49px; height: 49px; border: 0; border-radius: 50%; color: #fff9f2; background: var(--accent); cursor: pointer; font-size: 18px; box-shadow: 0 7px 16px rgba(182,107,63,.28); transition: transform .18s ease, background .18s ease; }
+.main-play { width: 49px; height: 49px; border: 0; border-radius: 50%; color: #fff9f2; background: var(--accent); cursor: pointer; font-size: 18px; display: grid; place-items: center; padding: 0; box-shadow: 0 7px 16px rgba(182,107,63,.28); transition: transform .18s ease, background .18s ease; }
 .main-play:hover { transform: scale(1.04); background: var(--accent-deep); }
 .player-chapter { min-width: 0; }
 .player-label { color: var(--muted); font-size: 10px; letter-spacing: .1em; }
