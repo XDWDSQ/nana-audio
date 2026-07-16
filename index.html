@@ -142,8 +142,12 @@ button:focus-visible, input:focus-visible, .segment:focus-visible {
 .reader-foot span:last-child { color: var(--accent); }
 .bottom-player { position: fixed; z-index: 20; left: 0; right: 0; bottom: 0; padding: 13px 0 15px; border-top: 1px solid var(--line); background: color-mix(in srgb, var(--panel-solid) 92%, transparent); box-shadow: 0 -10px 35px rgba(70, 46, 28, .12); backdrop-filter: blur(16px); }
 .player-grid { display: grid; grid-template-columns: auto minmax(150px, .8fr) minmax(220px, 1.5fr) auto; gap: 17px; align-items: center; }
-.main-play { width: 49px; height: 49px; border: 0; border-radius: 50%; color: #fff9f2; background: var(--accent); cursor: pointer; font-size: 18px; display: grid; place-items: center; padding: 0; box-shadow: 0 7px 16px rgba(182,107,63,.28); transition: transform .18s ease, background .18s ease; }
+.main-play { width: 49px; height: 49px; border: 0; border-radius: 50%; color: #fff9f2; background: var(--accent); cursor: pointer; display: grid; place-items: center; padding: 0; box-shadow: 0 7px 16px rgba(182,107,63,.28); transition: transform .18s ease, background .18s ease; }
 .main-play:hover { transform: scale(1.04); background: var(--accent-deep); }
+.main-play svg { display: block; }
+.main-play .icon-pause { display: none; }
+.main-play.playing .icon-play { display: none; }
+.main-play.playing .icon-pause { display: block; }
 .player-chapter { min-width: 0; }
 .player-label { color: var(--muted); font-size: 10px; letter-spacing: .1em; }
 .player-name { display: block; margin-top: 5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-serif); font-size: 13px; }
@@ -269,7 +273,7 @@ button:focus-visible, input:focus-visible, .segment:focus-visible {
 
 <div class="bottom-player" role="region" aria-label="音频播放器">
   <div class="container player-grid">
-    <button class="main-play" id="playButton" type="button" aria-label="播放" disabled>▶</button>
+    <button class="main-play" id="playButton" type="button" aria-label="播放" disabled><svg class="icon-play" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="icon-pause" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg></button>
     <div class="player-chapter"><span class="player-label">正在收听</span><span class="player-name" id="playerTitle">—</span></div>
     <div class="seek-line">
       <span class="time" id="currentTime">0:00</span>
@@ -433,7 +437,7 @@ button:focus-visible, input:focus-visible, .segment:focus-visible {
     });
   }
 
-  function renderChapter(index, autoplay = false) {
+  function renderChapter(index) {
     const chapter = chapters[index]; if (!chapter) return;
     segmentNodes = [];
     $('readerIndex').textContent = 'CHAPTER ' + String(index + 1).padStart(2, '0');
@@ -465,7 +469,6 @@ button:focus-visible, input:focus-visible, .segment:focus-visible {
     playButton.disabled = false;
     currentTime.textContent = fmtTime(savedTime);
     durationTime.textContent = fmtTime(chapter.dur);
-    if (autoplay) audio.play().catch(() => showToast('浏览器阻止了自动播放，请点击播放按钮'));
     if (jumpSelect) { jumpSelect.value = String(index); }
     renderChapterList(search.value);
     initializeStats();
@@ -478,7 +481,8 @@ button:focus-visible, input:focus-visible, .segment:focus-visible {
     if (index < 0 || index >= chapters.length) return;
     if (currentIndex !== index) audio.pause();
     seekToken++;
-    currentIndex = index; localStorage.setItem(chapterKey, String(index)); saveProgress(); renderChapter(index, autoplay);
+    currentIndex = index; localStorage.setItem(chapterKey, String(index)); saveProgress(); renderChapter(index);
+    if (autoplay) audio.play().catch(() => showToast('浏览器阻止了自动播放，请点击播放按钮'));
   }
   function seekToSegment(index, play = false) {
     const segment = chapters[currentIndex]?.segs?.[index];
@@ -490,7 +494,6 @@ button:focus-visible, input:focus-visible, .segment:focus-visible {
     const apply = () => {
       if (myToken !== seekToken || chapterIndex !== currentIndex) return;
       try { audio.currentTime = targetTime; } catch (_) {}
-      updateTime();
       updateSegment(index);
       if (play) audio.play().catch(() => showToast('浏览器阻止了自动播放，请点击播放按钮'));
       pendingSeek = null;
@@ -539,7 +542,7 @@ button:focus-visible, input:focus-visible, .segment:focus-visible {
   }
   function setPlayingUI() {
     const playing = !audio.paused;
-    playButton.textContent = playing ? 'Ⅱ' : '▶'; playButton.setAttribute('aria-label', playing ? '暂停' : '播放'); $('chapterStatus').textContent = playing ? '正在播放' : '已暂停';
+    playButton.classList.toggle('playing', playing); playButton.setAttribute('aria-label', playing ? '暂停' : '播放'); $('chapterStatus').textContent = playing ? '正在播放' : '已暂停';
   }
 
   playButton.addEventListener('click', () => { if (audio.paused) audio.play().catch(() => showToast('音频暂时无法播放')); else audio.pause(); });
